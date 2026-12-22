@@ -79,18 +79,15 @@ jobs:
           git commit -am "CI: Update gl4es"
           git push
 
-      - name: Install make
-        run: brew install make
-
-      - name: Set up JDK 8
-        uses: actions/setup-java@v4
-        with:
-          distribution: 'temurin'
-          java-version: '8'
+      - name: Install dependencies
+        run: |
+          brew install make
+          brew install --cask temurin@8
 
       - name: Build for ${{ matrix.platform_name }}
         run: |
-          export PATH="/opt/homebrew/opt/make/libexec/gnubin:/opt/homebrew/bin:$PATH"
+          export JAVA_HOME=$(/usr/libexec/java_home -v 1.8)
+          export PATH="/opt/homebrew/opt/make/libexec/gnubin:/opt/homebrew/bin:$JAVA_HOME/bin:$PATH"
           export SLIMMED=1
           if [ "${{ matrix.platform_name }}" == "ios" ]; then
             gmake -j$(sysctl -n hw.ncpu) dsym package PLATFORM=${{ matrix.platform }}
