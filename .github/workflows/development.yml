@@ -81,7 +81,7 @@ jobs:
 
       - name: Install dependencies
         run: |
-          brew install make
+          brew install make ldid
           brew install --cask temurin@8
 
       - name: Build for ${{ matrix.platform_name }}
