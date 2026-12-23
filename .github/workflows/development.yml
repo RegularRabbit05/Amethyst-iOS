@@ -88,7 +88,6 @@ jobs:
         run: |
           export JAVA_HOME=$(/usr/libexec/java_home -v 1.8)
           export PATH="/opt/homebrew/opt/make/libexec/gnubin:/opt/homebrew/bin:$JAVA_HOME/bin:$PATH"
-          export RUNNER=1
           export SLIMMED=1
           if [ "${{ matrix.platform_name }}" == "ios" ]; then
             gmake -j$(sysctl -n hw.ncpu) dsym package PLATFORM=${{ matrix.platform }}
