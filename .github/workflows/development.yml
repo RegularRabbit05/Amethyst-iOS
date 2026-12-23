@@ -20,6 +20,8 @@ jobs:
             platform_name: ios
     
     runs-on: macos-latest
+    permissions:
+      contents: write
     steps:
       - name: Remove work folders
         run: |
@@ -128,3 +130,20 @@ jobs:
         with:
           name: AngelAuraAmethyst.dSYM
           path: artifacts/AngelAuraAmethyst.dSYM
+
+      - name: Publish release
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: build-${{ github.run_number }}.${{ github.run_attempt }}
+        run: |
+          (cd artifacts && zip -qr AngelAuraAmethyst.dSYM.zip AngelAuraAmethyst.dSYM)
+          gh release create "$TAG" \
+            artifacts/*.ipa \
+            artifacts/*.tipa \
+            artifacts/AngelAuraAmethyst.dSYM.zip \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "Development build $TAG" \
+            --notes "Built from $GITHUB_REF_NAME at $GITHUB_SHA" \
+            --prerelease
